@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Market.API.Application.Auth.Commands.Register
 {
-    public record RegisterCommand(string FullName, string Username, string Email, string Password, Guid? StoreId) : IRequest<Guid>;
+    public record RegisterCommand(string FullName, string Username, string Email, string Password) : IRequest<Guid>;
 
     public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
     {
@@ -29,7 +29,7 @@ namespace Market.API.Application.Auth.Commands.Register
         public async Task<Guid> Handle(RegisterCommand request, CancellationToken ct)
         {
             var (succeeded, userId, errors) = await _identityService.CreateUserAsync(
-                request.FullName, request.Username, request.Email, request.Password, request.StoreId);
+                request.FullName, request.Username, request.Email, request.Password);
 
             if (!succeeded)
                 throw new FluentValidation.ValidationException(string.Join("; ", errors));

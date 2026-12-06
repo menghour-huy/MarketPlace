@@ -2,6 +2,7 @@ using Market.API.Extensions;
 using Market.API.Filters;
 using Market.API.Logging;
 using Market.API.Middleware;
+using Market.API.Application.Common.Authorization;
 using Market.API.Persistence;
 using Market.API.Persistence.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -113,7 +114,7 @@ app.Run();
 /// </summary>
 static async Task SeedRolesAsync(RoleManager<ApplicationRole> roleManager)
 {
-    var roles = new[] { "Customer", "StoreOwner" };
+    var roles = PlatformRoles.All;
 
     foreach (var role in roles)
     {

@@ -15,7 +15,10 @@ namespace Market.API.Persistence.Identity
         public string FullName { get; set; } = default!;
         public string? SecondaryEmail { get; set; }
         public string? ImageUrl { get; set; }
+
+        [Obsolete("Legacy single-store field. Store membership will be managed via StoreMembers in a future migration.")]
         public Guid? StoreId { get; set; }
+
         public bool IsActive { get; set; } = true;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }

@@ -1,4 +1,5 @@
-﻿using Market.API.Application.Common.Interfaces;
+﻿using Market.API.Application.Common.Authorization;
+using Market.API.Application.Common.Interfaces;
 using Market.Shared.Contracts.User;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -34,7 +35,7 @@ namespace Market.API.Persistence.Identity
         }
 
         public async Task<(bool, string?, IEnumerable<string>)> CreateUserAsync(
-    string fullName, string username, string email, string password, Guid? storeId)
+    string fullName, string username, string email, string password)
         {
             var existingUser = await _userManager.FindByEmailAsync(email);
             if (existingUser != null)
@@ -49,8 +50,7 @@ namespace Market.API.Persistence.Identity
             {
                 UserName = availableUsername,
                 Email = email,
-                FullName = fullName,
-                StoreId = storeId
+                FullName = fullName
             };
 
             var result = await _userManager.CreateAsync(user, password);
@@ -58,7 +58,12 @@ namespace Market.API.Persistence.Identity
             if (!result.Succeeded)
                 return (false, null, result.Errors.Select(e => e.Description));
 
-            await _userManager.AddToRoleAsync(user, storeId.HasValue ? "StoreOwner" : "Customer");
+            var roleAssignment = await _userManager.AddToRoleAsync(user, PlatformRoles.Customer);
+            if (!roleAssignment.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+                return (false, null, roleAssignment.Errors.Select(e => e.Description));
+            }
 
             return (true, user.Id.ToString(), Array.Empty<string>());
         }
@@ -149,7 +154,9 @@ namespace Market.API.Persistence.Identity
                 return (false, null);
             }
 
-            var userId = principal.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            var userId = principal.FindFirstValue(JwtRegisteredClaimNames.Sub)
+                ?? principal.FindFirstValue(ClaimTypes.NameIdentifier);
+
             if (!Guid.TryParse(userId, out var parsedUserId))
             {
                 return (false, null);
@@ -401,12 +408,9 @@ namespace Market.API.Persistence.Identity
             {
                 new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new(JwtRegisteredClaimNames.Email, user.Email!),
-                new(ClaimTypes.Name, user.FullName),
+                new(JwtRegisteredClaimNames.Name, user.FullName),
                 new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
-
-            if (user.StoreId.HasValue)
-                claims.Add(new Claim("storeId", user.StoreId.Value.ToString()));
 
             claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
