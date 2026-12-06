@@ -146,13 +146,28 @@ dotnet build MarketPlace.slnx
 
 ### 5. Apply database migrations
 
-The persistence project uses Entity Framework Core with SQL Server. Review the existing migrations and configured startup project before applying them. If migrations are already set up for your local database, a typical command is:
+The API seeds roles at startup, so apply the EF Core migrations to the configured SQL Server database before starting it. In particular, `20261113000855_Phase1IdentityFoundation` moves the Identity role columns into `core.tbl_Roles`; an older database otherwise fails with invalid column names during role seeding.
+
+Back up existing databases and review the migration and its data transfer before applying it. The API and EF tooling use `core.__EFMigrationsHistory`. If a database has history in `dbo.__EFMigrationsHistory`, first verify that the recorded migrations match the actual schema. If `core.__EFMigrationsHistory` does not already exist, move the existing history in the target database:
+
+```sql
+IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NULL
+    THROW 50000, 'The dbo migration history table does not exist.', 1;
+IF OBJECT_ID(N'core.__EFMigrationsHistory', N'U') IS NOT NULL
+    THROW 50000, 'The core migration history table already exists; reconcile the histories manually.', 1;
+ALTER SCHEMA core TRANSFER dbo.__EFMigrationsHistory;
+```
+
+If both history tables exist, reconcile them and the actual schema manually; do not blindly rerun migrations. The role migration also stops if a legacy role has no matching `core.tbl_Roles` row, so those records can be reconciled without data loss.
+
+From the repository root, with the API's connection string configured:
 
 ```bash
+dotnet ef migrations list --project Market.API.Persistence --startup-project Market.API
 dotnet ef database update --project Market.API.Persistence --startup-project Market.API
 ```
 
-If the EF Core CLI is not installed, install it using the official [EF Core tools documentation](https://learn.microsoft.com/ef/core/cli/dotnet). Verify the configured connection string and migration setup before running database commands.
+If the EF Core CLI is not installed, install it using the official [EF Core tools documentation](https://learn.microsoft.com/ef/core/cli/dotnet). Use an EF CLI version compatible with the project's EF Core version and verify the target connection string before running database commands.
 
 ### 6. Run the applications
 

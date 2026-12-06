@@ -11,6 +11,13 @@ namespace Market.API.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql(@"
+                IF EXISTS (
+                    SELECT 1 FROM [AspNetRoles] ar
+                    WHERE NOT EXISTS (SELECT 1 FROM [core].[tbl_Roles] tr WHERE tr.[Id] = ar.[Id])
+                )
+                    THROW 50000, 'Cannot migrate roles: AspNetRoles contains roles missing from core.tbl_Roles.', 1;");
+
             migrationBuilder.DropForeignKey(
                 name: "FK_tbl_RoleClaims_AspNetRoles_RoleId",
                 schema: "core",
@@ -50,13 +57,13 @@ namespace Market.API.Persistence.Migrations
                 nullable: true);
 
             migrationBuilder.Sql(@"
-                UPDATE tr
+                EXEC(N'UPDATE tr
                 SET
                     tr.[Name] = ar.[Name],
                     tr.[NormalizedName] = ar.[NormalizedName],
                     tr.[ConcurrencyStamp] = ar.[ConcurrencyStamp]
                 FROM [core].[tbl_Roles] tr
-                INNER JOIN [AspNetRoles] ar ON ar.[Id] = tr.[Id];");
+                INNER JOIN [AspNetRoles] ar ON ar.[Id] = tr.[Id];');");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");

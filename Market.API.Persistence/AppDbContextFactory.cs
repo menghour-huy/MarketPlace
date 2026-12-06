@@ -1,10 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
+using System.Reflection;
 
 namespace Market.API.Persistence
 {
@@ -12,22 +9,38 @@ namespace Market.API.Persistence
     {
         public AppDbContext CreateDbContext(string[] args)
         {
-            // Read connection string from Market.API's appsettings.json
-            var basePath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Market.API");
+            var currentDirectory = Directory.GetCurrentDirectory();
+            var apiDirectory = Path.Combine(currentDirectory, "Market.API");
+            var siblingApiDirectory = Path.Combine(currentDirectory, "..", "Market.API");
+            var basePath = Directory.Exists(apiDirectory) ? apiDirectory :
+                Directory.Exists(siblingApiDirectory) ? siblingApiDirectory : currentDirectory;
+            var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+                ?? "Production";
 
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.Exists(basePath) ? basePath : Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true)
-                .AddJsonFile("appsettings.Development.json", optional: true)
-                .AddUserSecrets<AppDbContextFactory>(optional: true)
+            var configurationBuilder = new ConfigurationBuilder()
+                .SetBasePath(basePath)
+                .AddJsonFile("appsettings.json", optional: false)
+                .AddJsonFile($"appsettings.{environment}.json", optional: true);
+
+            if (environment.Equals("Development", StringComparison.OrdinalIgnoreCase))
+            {
+                configurationBuilder.AddUserSecrets(Assembly.Load("Market.API"), optional: true);
+            }
+
+            var configuration = configurationBuilder
+                .AddEnvironmentVariables()
                 .Build();
 
             var connectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? "Server=localhost;Database=MarketPlaceDb;Trusted_Connection=True;TrustServerCertificate=True;";
+                ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
 
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
             optionsBuilder.UseSqlServer(connectionString, sql =>
-                sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+            {
+                sql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                sql.MigrationsHistoryTable("__EFMigrationsHistory", schema: "core");
+            });
 
             return new AppDbContext(optionsBuilder.Options);
         }
