@@ -1,3 +1,11 @@
+@using Market.Client.API.Admin
+@using Market.Client.Filters
+@inject IAdminApiClient AdminApi
+@{
+    CurrentPermissions? navigationPermissions = null;
+    if (User.Identity?.IsAuthenticated == true && (User.IsInRole("SuperAdmin") || User.IsInRole("PlatformAdmin") || User.IsInRole("PlatformSupport")))
+        navigationPermissions = (await CurrentPermissionContext.GetAsync(Context, AdminApi)).Data;
+}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
@@ -50,6 +58,10 @@
                         <i class="fa fa-shield-alt fa-fw me-1"></i> Privacy
                     </a>
                 </div>
+                @if (navigationPermissions?.Has("dashboard.view") == true || navigationPermissions?.Has("users.view") == true)
+                {
+                    <div class="navbar-item"><a asp-controller="Admin" asp-action="Index" class="navbar-link">Administration</a></div>
+                }
             </div>
 
             @* Right nav links *@
@@ -115,19 +127,9 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
-    @* TempData toast triggers *@
-    @if (TempData["SuccessMessage"] is string successMsg)
-    {
-        <script>$(function () { AppJs.toast.success('@Html.Raw(successMsg)'); });</script>
-    }
-    @if (TempData["ErrorMessage"] is string errorMsg)
-    {
-        <script>$(function () { AppJs.toast.error('@Html.Raw(errorMsg)'); });</script>
-    }
-    @if (TempData["WarningMessage"] is string warningMsg)
-    {
-        <script>$(function () { AppJs.toast.warning('@Html.Raw(warningMsg)'); });</script>
-    }
+    @if (TempData["SuccessMessage"] is string successMsg) { <div class="alert alert-success" role="status">@successMsg</div> }
+    @if (TempData["ErrorMessage"] is string errorMsg) { <div class="alert alert-danger" role="alert">@errorMsg</div> }
+    @if (TempData["WarningMessage"] is string warningMsg) { <div class="alert alert-warning" role="alert">@warningMsg</div> }
 </body>
 </html>
 

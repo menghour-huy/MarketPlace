@@ -51,11 +51,32 @@ public class TokenRevocationAndOwnershipTests
         var targetId = Guid.NewGuid();
         var identity = new Mock<IIdentityService>();
         identity.Setup(x => x.GetUserProfileAsync(targetId)).ReturnsAsync((true, Profile, null));
-        var controller = CreateController(identity.Object, Guid.NewGuid(), PlatformRoles.PlatformAdmin);
+        var controller = CreateController(identity.Object, Guid.NewGuid(), PlatformRoles.PlatformAdmin, canView: true);
 
         var result = await controller.GetProfile(targetId);
 
         Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Theory]
+    [InlineData(PlatformRoles.PlatformAdmin)]
+    [InlineData(PlatformRoles.SuperAdmin)]
+    public async Task GetProfile_StaleAdminClaimWithoutPermission_IsForbidden(string role)
+    {
+        var identity = new Mock<IIdentityService>();
+        var controller = CreateController(identity.Object, Guid.NewGuid(), role);
+        Assert.IsType<ForbidResult>(await controller.GetProfile(Guid.NewGuid()));
+        identity.Verify(x => x.GetUserProfileAsync(It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetProfile_SupportWithPermission_CanReadOtherProfile()
+    {
+        var target = Guid.NewGuid();
+        var identity = new Mock<IIdentityService>();
+        identity.Setup(x => x.GetUserProfileAsync(target)).ReturnsAsync((true, Profile, null));
+        var controller = CreateController(identity.Object, Guid.NewGuid(), PlatformRoles.PlatformSupport, canView: true);
+        Assert.IsType<OkObjectResult>(await controller.GetProfile(target));
     }
 
     [Fact]
@@ -134,7 +155,7 @@ public class TokenRevocationAndOwnershipTests
         return (new IdentityService(userManager.Object, db, config, NullLogger<IdentityService>.Instance), db);
     }
 
-    private static UserController CreateController(IIdentityService identityService, Guid callerId, string role)
+    private static UserController CreateController(IIdentityService identityService, Guid callerId, string role, bool canView = false)
     {
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             new[]
@@ -144,7 +165,10 @@ public class TokenRevocationAndOwnershipTests
             },
             "test"));
 
-        return new UserController(identityService, NullLogger<UserController>.Instance)
+        var permissions = new Mock<IPermissionService>();
+        permissions.Setup(p => p.HasPermissionAsync(callerId, "users.view", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(canView);
+        return new UserController(identityService, NullLogger<UserController>.Instance, permissions.Object)
         {
             ControllerContext = new ControllerContext
             {

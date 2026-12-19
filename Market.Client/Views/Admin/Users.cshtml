@@ -1,0 +1,59 @@
+﻿@model Market.Client.Models.Admin.UserListViewModel
+@using Market.Client.Models.Admin
+@{
+    ViewData["Title"] = Model.SupportOnly ? "Support users" : "Users";
+    var action = Model.SupportOnly ? "Support" : "Users";
+    var q = Model.Query;
+    var pages = Model.Page is null ? 0L : ((long)Model.Page.TotalCount + q.PageSize - 1) / q.PageSize;
+}
+<nav aria-label="Breadcrumb"><a asp-action="Index">Administration</a> / @ViewData["Title"]</nav>
+<h1>@ViewData["Title"]</h1>
+@if (Model.SupportOnly)
+{
+    <p>Find a user in <a asp-action="Users">all users</a> to view their details.</p>
+}
+<form method="get" asp-action="@action" class="row g-3 mb-4 admin-loading-form">
+    <div class="col-md-4"><label for="search" class="form-label">Search</label><input id="search" name="search" value="@q.Search" class="form-control" /></div>
+    @if (!Model.SupportOnly)
+    {
+        <div class="col-md-2"><label for="role" class="form-label">Role</label><select id="role" name="role" class="form-select"><option value="">All roles</option>@foreach (var role in AdminRoles.All) { <option value="@role" selected="@(q.Role == role)">@role</option> }</select></div>
+    }
+    <div class="col-md-2"><label for="status" class="form-label">Status</label><select id="status" name="status" class="form-select"><option value="">All statuses</option><option value="Active" selected="@(q.Status == "Active")">Active</option><option value="Inactive" selected="@(q.Status == "Inactive")">Inactive</option></select></div>
+    <div class="col-md-2"><label for="sortBy" class="form-label">Sort by</label><select id="sortBy" name="sortBy" class="form-select"><option value="Name" selected="@(q.SortBy == "Name")">Name</option><option value="CreatedAt" selected="@(q.SortBy == "CreatedAt")">Created date</option></select></div>
+    <div class="col-md-2"><label for="descending" class="form-label">Order</label><select id="descending" name="descending" class="form-select"><option value="false" selected="@(!q.Descending)">Ascending</option><option value="true" selected="@q.Descending">Descending</option></select></div>
+    <div class="col-md-2"><label for="pageSize" class="form-label">Page size</label><select id="pageSize" name="pageSize" class="form-select">@foreach (var size in new[] { 10, 20, 50, 100 }) { <option value="@size" selected="@(q.PageSize == size)">@size</option> }</select></div>
+    <div class="col-12"><button type="submit" class="btn btn-primary">Apply filters</button> <span class="admin-loading d-none" role="status">Loading users…</span></div>
+</form>
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else if (Model.Page is not null && Model.Page.Items.Count == 0)
+{
+    <p role="status">No users found.</p>
+}
+else if (Model.Page is not null)
+{
+    <p>@Model.Page.TotalCount user(s) found.</p>
+    <div class="table-responsive"><table class="table table-striped"><caption class="visually-hidden">Platform users</caption><thead><tr><th scope="col">User ID</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Username</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+    @foreach (var user in Model.Page.Items)
+    {
+        <tr><td>@user.Id</td><td>@user.FullName</td><td>@user.Email</td><td>@user.UserName</td><td>@string.Join(", ", user.Roles ?? new())</td><td>@(user.IsActive ? "Active" : "Inactive")</td><td>@user.CreatedAt.ToString("yyyy-MM-dd")</td><td><a asp-action="Details" asp-route-id="@user.Id" aria-label="View user details">Details</a></td></tr>
+    }
+    </tbody></table></div>
+}
+@if (Model.Page is not null && pages > 0)
+{
+    <nav aria-label="User pages" class="d-flex gap-3 align-items-center">
+        @if (q.Page > 1) { <a asp-action="@action" asp-route-page="@(q.Page - 1)" asp-route-pageSize="@q.PageSize" asp-route-search="@q.Search" asp-route-role="@q.Role" asp-route-status="@q.Status" asp-route-sortBy="@q.SortBy" asp-route-descending="@q.Descending">Previous</a> }
+        <span>Page @q.Page of @pages</span>
+        @if (q.Page < pages && q.Page < int.MaxValue) { <a asp-action="@action" asp-route-page="@(q.Page + 1)" asp-route-pageSize="@q.PageSize" asp-route-search="@q.Search" asp-route-role="@q.Role" asp-route-status="@q.Status" asp-route-sortBy="@q.SortBy" asp-route-descending="@q.Descending">Next</a> }
+    </nav>
+}
+@section Scripts {
+<script>
+    document.querySelectorAll('.admin-loading-form').forEach(function (form) {
+        form.addEventListener('submit', function () { form.querySelector('.admin-loading').classList.remove('d-none'); });
+    });
+</script>
+}

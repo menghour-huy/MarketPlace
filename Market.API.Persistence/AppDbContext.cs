@@ -1,4 +1,6 @@
-﻿using Market.API.Persistence.Identity;
+﻿using Market.API.Domain.Permissions;
+using Market.API.Domain.Stores;
+using Market.API.Persistence.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +12,16 @@ namespace Market.API.Persistence
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
+        public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+        public DbSet<PlatformPermissionSeed> PlatformPermissionSeeds => Set<PlatformPermissionSeed>();
+        public DbSet<Permission> Permissions => Set<Permission>();
+        public DbSet<Store> Stores => Set<Store>();
+        public DbSet<StoreMember> StoreMembers => Set<StoreMember>();
+        public DbSet<StoreRole> StoreRoles => Set<StoreRole>();
+        public DbSet<StoreMemberRole> StoreMemberRoles => Set<StoreMemberRole>();
+        public DbSet<StoreRolePermission> StoreRolePermissions => Set<StoreRolePermission>();
+        public DbSet<StoreInvitation> StoreInvitations => Set<StoreInvitation>();
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);   // important: sets up Identity tables first

@@ -1,0 +1,80 @@
+﻿@model Market.Client.Models.Admin.UserDetailsViewModel
+@using Market.Client.Models.Admin
+@{
+    ViewData["Title"] = "User details";
+}
+<nav aria-label="Breadcrumb"><a asp-action="Index">Administration</a> / <a asp-action="Users">Users</a> / Details</nav>
+<h1>User details</h1>
+@if (Model.Error is not null) { <div class="alert alert-danger" role="alert">@Model.Error</div> }
+@if (Model.Notice is not null) { <div class="alert alert-success" role="status">@Model.Notice</div> }
+@if (Model.User is not null)
+{
+    var user = Model.User;
+    var callerIsSuperAdmin = Model.Permissions?.IsSuperAdmin == true;
+    var targetIsPrivileged = (user.Roles ?? new()).Any(r => new[] { "SuperAdmin", "PlatformAdmin", "PlatformSupport" }.Contains(r, StringComparer.OrdinalIgnoreCase));
+    var canModifyTarget = callerIsSuperAdmin || !targetIsPrivileged;
+    var callerIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+    var callerIdKnown = Guid.TryParse(callerIdClaim, out var callerId);
+    var isSelf = callerIdKnown && callerId == user.Id;
+    <dl class="row">
+        <dt class="col-sm-3">User ID</dt><dd class="col-sm-9">@user.Id</dd>
+        <dt class="col-sm-3">Full name</dt><dd class="col-sm-9">@user.FullName</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@user.Email</dd>
+        <dt class="col-sm-3">Username</dt><dd class="col-sm-9">@user.UserName</dd>
+        <dt class="col-sm-3">Current roles</dt><dd class="col-sm-9">@((user.Roles?.Count ?? 0) > 0 ? string.Join(", ", user.Roles!) : "None")</dd>
+        <dt class="col-sm-3">Status</dt><dd class="col-sm-9">@(user.IsActive ? "Active" : "Inactive")</dd>
+        <dt class="col-sm-3">Created</dt><dd class="col-sm-9">@user.CreatedAt.ToString("u")</dd>
+        <dt class="col-sm-3">Updated</dt><dd class="col-sm-9">@(user.UpdatedAt?.ToString("u") ?? "Not available")</dd>
+    </dl>
+    @if (!canModifyTarget)
+    {
+        <p class="alert alert-info">Only a SuperAdmin can modify a privileged account.</p>
+    }
+    @if (!callerIdKnown)
+    {
+        <p class="alert alert-info">Privileged role changes are unavailable because your account ID could not be determined.</p>
+    }
+    <section class="card mb-4"><div class="card-body">
+        <h2 class="h4">Edit profile</h2>
+        <form asp-action="Profile" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Save profile changes?');">
+            <fieldset disabled="@(!canModifyTarget || Model.Permissions?.Has("users.update") != true)">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="mb-3"><label asp-for="Profile.FullName" class="form-label">Full name</label><input asp-for="Profile.FullName" class="form-control" /><span asp-validation-for="Profile.FullName" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Profile.Email" class="form-label">Email</label><input asp-for="Profile.Email" class="form-control" /><span asp-validation-for="Profile.Email" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Profile.UserName" class="form-label">Username</label><input asp-for="Profile.UserName" class="form-control" /><span asp-validation-for="Profile.UserName" class="text-danger"></span></div>
+            <button type="submit" class="btn btn-primary">Save profile</button>
+            </fieldset>
+        </form>
+    </div></section>
+    <section class="card mb-4"><div class="card-body">
+        <h2 class="h4">Account status</h2>
+        <form asp-action="Status" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Change this account status?');">
+            <input type="hidden" name="isActive" value="@(!user.IsActive ? "true" : "false")" />
+            <button type="submit" class="btn btn-outline-warning" disabled="@(!canModifyTarget || Model.Permissions?.Has("users.deactivate") != true)">@(user.IsActive ? "Deactivate user" : "Activate user")</button>
+        </form>
+    </div></section>
+    <section class="card mb-4"><div class="card-body">
+        <h2 class="h4">Roles</h2>
+        <p>Changes are subject to API authorization and role rules.</p>
+        <ul class="list-group">
+        @foreach (var role in AdminRoles.All)
+        {
+            var assigned = (user.Roles ?? new()).Any(r => string.Equals(r, role, StringComparison.OrdinalIgnoreCase));
+            var privilegedRole = role == "SuperAdmin" || role == "PlatformAdmin" || role == "PlatformSupport";
+            var canChangeRole = Model.Permissions?.Has("roles.assign") == true && canModifyTarget && (!privilegedRole || callerIsSuperAdmin) && !(privilegedRole && (!callerIdKnown || isSelf));
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <span>@role — @(assigned ? "Assigned" : "Not assigned")</span>
+                <form asp-action="Role" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Change this user role?');">
+                    <input type="hidden" name="role" value="@role" /><input type="hidden" name="assign" value="@(assigned ? "false" : "true")" />
+                    <button class="btn btn-sm btn-outline-primary" type="submit" disabled="@(!canChangeRole)" aria-label="@(assigned ? "Remove" : "Assign") @role">@(assigned ? "Remove" : "Assign")</button>
+                </form>
+            </li>
+        }
+        </ul>
+        @if (user.Roles?.Any(r => !AdminRoles.All.Contains(r, StringComparer.OrdinalIgnoreCase)) == true)
+        {
+            <p class="mt-3">Other roles: @string.Join(", ", user.Roles.Where(r => !AdminRoles.All.Contains(r, StringComparer.OrdinalIgnoreCase)))</p>
+        }
+    </div></section>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

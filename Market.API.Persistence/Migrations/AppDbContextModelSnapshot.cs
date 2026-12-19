@@ -22,6 +22,527 @@ namespace Market.API.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Market.API.Domain.Permissions.Permission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Module")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("tbl_Permissions", "core");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000001"),
+                            Code = "products.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "products",
+                            Name = "View products"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000002"),
+                            Code = "products.create",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "products",
+                            Name = "Create products"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000003"),
+                            Code = "products.update",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "products",
+                            Name = "Update products"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000004"),
+                            Code = "products.delete",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "products",
+                            Name = "Delete products"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000005"),
+                            Code = "orders.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "orders",
+                            Name = "View orders"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000006"),
+                            Code = "orders.update",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "orders",
+                            Name = "Update orders"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000007"),
+                            Code = "staff.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "staff",
+                            Name = "View staff"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000008"),
+                            Code = "staff.invite",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "staff",
+                            Name = "Invite staff"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000009"),
+                            Code = "staff.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "staff",
+                            Name = "Manage staff"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000000a"),
+                            Code = "roles.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "View roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000000b"),
+                            Code = "roles.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "Manage roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000000c"),
+                            Code = "settings.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "settings",
+                            Name = "Manage settings"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000101"),
+                            Code = "users.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "users",
+                            Name = "View users"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000102"),
+                            Code = "users.update",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "users",
+                            Name = "Update users"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000103"),
+                            Code = "users.deactivate",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "users",
+                            Name = "Change user status"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000104"),
+                            Code = "roles.assign",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "Assign roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000105"),
+                            Code = "dashboard.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "dashboard",
+                            Name = "View dashboard"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000106"),
+                            Code = "users.create",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "users",
+                            Name = "Create users"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000107"),
+                            Code = "roles.create",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "Create roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000108"),
+                            Code = "roles.update",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "Update roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000109"),
+                            Code = "roles.delete",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "roles",
+                            Name = "Delete roles"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010a"),
+                            Code = "stores.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "stores",
+                            Name = "View stores"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010b"),
+                            Code = "stores.create",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "stores",
+                            Name = "Create stores"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010c"),
+                            Code = "stores.update",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "stores",
+                            Name = "Update stores"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010d"),
+                            Code = "stores.delete",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "stores",
+                            Name = "Delete stores"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010e"),
+                            Code = "products.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "products",
+                            Name = "Manage products"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-00000000010f"),
+                            Code = "orders.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "orders",
+                            Name = "Manage orders"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000110"),
+                            Code = "support.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "support",
+                            Name = "View support"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000111"),
+                            Code = "support.manage",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "support",
+                            Name = "Manage support"
+                        },
+                        new
+                        {
+                            Id = new Guid("d802b78f-0c1e-4d90-901f-000000000112"),
+                            Code = "settings.view",
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Module = "settings",
+                            Name = "View settings"
+                        });
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Permissions.PlatformPermissionSeed", b =>
+                {
+                    b.Property<string>("RoleName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("SeededAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("RoleName");
+
+                    b.ToTable("tbl_PlatformPermissionSeeds", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Permissions.RolePermission", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RoleId", "PermissionId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.ToTable("tbl_RolePermissions", "core");
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.Store", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tbl_Stores", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("AcceptedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("InvitedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcceptedByUserId");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.HasIndex("StoreId", "Email");
+
+                    b.ToTable("tbl_StoreInvitations", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("StoreId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("tbl_StoreMembers", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreMemberRole", b =>
+                {
+                    b.Property<Guid>("StoreMemberId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StoreRoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("StoreMemberId", "StoreRoleId");
+
+                    b.HasIndex("StoreMemberId", "StoreId");
+
+                    b.HasIndex("StoreRoleId", "StoreId");
+
+                    b.ToTable("tbl_StoreMemberRoles", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreRole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("StoreId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StoreId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("tbl_StoreRoles", "core");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreRolePermission", b =>
+                {
+                    b.Property<Guid>("StoreRoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("StoreRoleId", "PermissionId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.ToTable("tbl_StoreRolePermissions", "core");
+                });
+
             modelBuilder.Entity("Market.API.Persistence.Identity.ApplicationRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -277,6 +798,111 @@ namespace Market.API.Persistence.Migrations
                     b.ToTable("tbl_UserTokens", "core");
                 });
 
+            modelBuilder.Entity("Market.API.Domain.Permissions.RolePermission", b =>
+                {
+                    b.HasOne("Market.API.Domain.Permissions.Permission", null)
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Market.API.Persistence.Identity.ApplicationRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreInvitation", b =>
+                {
+                    b.HasOne("Market.API.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AcceptedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Market.API.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.API.Domain.Stores.Store", "Store")
+                        .WithMany("Invitations")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreMember", b =>
+                {
+                    b.HasOne("Market.API.Domain.Stores.Store", "Store")
+                        .WithMany("Members")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.API.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreMemberRole", b =>
+                {
+                    b.HasOne("Market.API.Domain.Stores.StoreMember", "StoreMember")
+                        .WithMany("Roles")
+                        .HasForeignKey("StoreMemberId", "StoreId")
+                        .HasPrincipalKey("Id", "StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Market.API.Domain.Stores.StoreRole", "StoreRole")
+                        .WithMany("Members")
+                        .HasForeignKey("StoreRoleId", "StoreId")
+                        .HasPrincipalKey("Id", "StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("StoreMember");
+
+                    b.Navigation("StoreRole");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreRole", b =>
+                {
+                    b.HasOne("Market.API.Domain.Stores.Store", "Store")
+                        .WithMany("Roles")
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Store");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreRolePermission", b =>
+                {
+                    b.HasOne("Market.API.Domain.Permissions.Permission", "Permission")
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.API.Domain.Stores.StoreRole", "StoreRole")
+                        .WithMany("Permissions")
+                        .HasForeignKey("StoreRoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("StoreRole");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Market.API.Persistence.Identity.ApplicationRole", null)
@@ -326,6 +952,27 @@ namespace Market.API.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.Store", b =>
+                {
+                    b.Navigation("Invitations");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("Roles");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreMember", b =>
+                {
+                    b.Navigation("Roles");
+                });
+
+            modelBuilder.Entity("Market.API.Domain.Stores.StoreRole", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Permissions");
                 });
 #pragma warning restore 612, 618
         }

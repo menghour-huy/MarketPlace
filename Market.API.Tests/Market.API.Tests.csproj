@@ -20,6 +20,8 @@
     <ProjectReference Include="..\Market.API\Market.API.csproj" />
     <ProjectReference Include="..\Market.API.Application\Market.API.Application.csproj" />
     <ProjectReference Include="..\Market.API.Persistence\Market.API.Persistence.csproj" />
+    <ProjectReference Include="..\Market.Client\Market.Client.csproj" />
+    <ProjectReference Include="..\Market.Client.API\Market.Client.API.csproj" />
     <ProjectReference Include="..\Market.Shared.Contracts\Market.Shared.Contracts.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,52 @@
+@model Market.Client.Models.Admin.EditPermissionsViewModel
+@{ ViewData["Title"] = "Edit role permissions"; }
+<nav aria-label="Breadcrumb"><a asp-controller="Admin" asp-action="Index">Administration</a> / <a asp-action="Index">Role permissions</a> / Edit</nav>
+<h1>Role permissions@(Model.Role is null ? "" : $" — {Model.Role.Name}")</h1>
+@if (Model.Error is not null) { <div class="alert alert-danger" role="alert">@Model.Error</div> }
+@if (Model.CanSubmit && Model.Role is not null)
+{
+    <p>Saving replaces all permissions assigned to this role. An empty selection removes every grant.</p>
+    <form asp-action="Edit" asp-route-roleId="@Model.Role.Id" method="post" id="permissions-form">
+        @foreach (var group in Model.Catalog.OrderBy(p => p.Module).ThenBy(p => p.Name).GroupBy(p => p.Module))
+        {
+            <fieldset class="card mb-3 permission-module"><div class="card-body">
+                <legend class="h4">@group.Key</legend>
+                <label class="form-check mb-2 select-module d-none"><input type="checkbox" class="form-check-input module-toggle" /> Select all in @group.Key</label>
+                @foreach (var permission in group)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input permission-checkbox" type="checkbox" name="permissionIds" value="@permission.Id" id="permission-@permission.Id" checked="@Model.Selected.Contains(permission.Id)" />
+                        <label class="form-check-label" for="permission-@permission.Id">@permission.Name (@permission.Code) @if (!string.IsNullOrWhiteSpace(permission.Description)) { <span>— @permission.Description</span> }</label>
+                    </div>
+                }
+            </div></fieldset>
+        }
+        <div class="form-check mb-3"><input type="checkbox" name="confirmed" value="true" id="confirm-replacement" class="form-check-input" required /><label for="confirm-replacement" class="form-check-label">I confirm that this replaces all permissions for this role.</label></div>
+        <button type="submit" class="btn btn-primary">Save permissions</button>
+        <span class="saving d-none" role="status">Saving permissions…</span>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </form>
+}
+@section Scripts {
+<script>
+    document.querySelectorAll('.permission-module').forEach(function (module) {
+        var toggle = module.querySelector('.module-toggle');
+        var boxes = Array.from(module.querySelectorAll('.permission-checkbox'));
+        module.querySelector('.select-module').classList.remove('d-none');
+        function refresh() {
+            var checked = boxes.filter(function (box) { return box.checked; }).length;
+            toggle.checked = checked === boxes.length;
+            toggle.indeterminate = checked > 0 && checked < boxes.length;
+        }
+        toggle.addEventListener('change', function () { boxes.forEach(function (box) { box.checked = toggle.checked; }); });
+        boxes.forEach(function (box) { box.addEventListener('change', refresh); });
+        refresh();
+    });
+    var form = document.getElementById('permissions-form');
+    if (form) form.addEventListener('submit', function (event) {
+        if (!confirm('Replace all permissions for this role?')) { event.preventDefault(); return; }
+        form.querySelector('button[type=submit]').disabled = true;
+        form.querySelector('.saving').classList.remove('d-none');
+    });
+</script>
+}

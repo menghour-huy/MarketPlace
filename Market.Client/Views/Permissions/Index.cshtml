@@ -1,0 +1,22 @@
+@model Market.Client.Models.Admin.PermissionRolesViewModel
+@{ ViewData["Title"] = "Role permissions"; }
+<nav aria-label="Breadcrumb"><a asp-controller="Admin" asp-action="Index">Administration</a> / Role permissions</nav>
+<h1>Role permissions</h1>
+<p>Choose a platform role to replace its permission grants.</p>
+@if (Model.Error is not null) { <div class="alert alert-danger" role="alert">@Model.Error</div> }
+@if (Model.Notice is not null) { <div class="alert alert-success" role="status">@Model.Notice</div> }
+@if (Model.Error is null && Model.Roles.Count == 0) { <p>No editable roles are available.</p> }
+<span id="loading-permissions" class="d-none" role="status">Loading permissions?</span>
+<ul class="list-group">
+@foreach (var role in Model.Roles)
+{
+    <li class="list-group-item"><a class="permission-link" asp-action="Edit" asp-route-roleId="@role.Id">@role.Name</a></li>
+}
+</ul>
+@section Scripts {
+<script>
+    document.querySelectorAll('.permission-link').forEach(function (link) {
+        link.addEventListener('click', function () { document.getElementById('loading-permissions').classList.remove('d-none'); });
+    });
+</script>
+}

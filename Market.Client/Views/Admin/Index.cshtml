@@ -1,0 +1,17 @@
+@model Market.Client.API.Admin.CurrentPermissions
+@{
+    ViewData["Title"] = "Administration";
+}
+<h1>Administration</h1>
+<p>Manage platform access.</p>
+<div class="row g-3">
+    @if (Model?.Has("users.view") == true)
+    {
+        <div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Users</h2><p>Search and view platform accounts.</p><a class="btn btn-primary" asp-action="Users">View users</a></div></div></div>
+        <div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Support</h2><p>View users with the PlatformSupport role.</p><a class="btn btn-primary" asp-action="Support">View support</a></div></div></div>
+    }
+    @if (Model?.IsSuperAdmin == true)
+    {
+        <div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5">Role permissions</h2><p>Manage platform role permission grants.</p><a class="btn btn-primary" asp-controller="Permissions" asp-action="Index">Manage permissions</a></div></div></div>
+    }
+</div>

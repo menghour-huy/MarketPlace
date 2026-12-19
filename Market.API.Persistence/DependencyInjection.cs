@@ -1,4 +1,8 @@
 ﻿using Market.API.Application.Common.Interfaces;
+using Market.API.Application.PlatformPermissions;
+using Market.API.Persistence.Permissions;
+using Market.API.Application.Admin.Users;
+using Market.API.Persistence.Data;
 using Market.API.Persistence.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +30,13 @@ namespace Market.API.Persistence
                             errorNumbersToAdd: null);
                     }));
             services.AddScoped<IIdentityService, IdentityService>();
+            services.AddScoped<IDataService, DataService>();
+            services.AddHttpContextAccessor();
+            services.AddScoped<IAdminUserService, AdminUserService>();
+            services.AddMemoryCache();
+            services.AddScoped<IPermissionService, PlatformPermissionService>();
+            services.AddScoped<IPlatformPermissionManagementService, PlatformPermissionService>();
+            services.AddScoped<IPlatformPermissionSeeder, PlatformPermissionSeeder>();
             return services;
         }
     }

@@ -1,5 +1,5 @@
-using Market.API.Application.Common.Authorization;
 using Market.API.Application.Common.Interfaces;
+using Market.API.Application.Common.Authorization;
 using Market.Shared.Contracts.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,17 +16,21 @@ namespace Market.API.Controllers
     {
         private readonly IIdentityService _identityService;
         private readonly ILogger<UserController> _logger;
+        private readonly IPermissionService _permissions;
 
-        public UserController(IIdentityService identityService, ILogger<UserController> logger)
+        public UserController(IIdentityService identityService, ILogger<UserController> logger, IPermissionService permissions)
         {
             _identityService = identityService;
             _logger = logger;
+            _permissions = permissions;
         }
 
         [HttpGet("{userId:guid}")]
         public async Task<IActionResult> GetProfile(Guid userId)
         {
-            if (!IsOwnerOrAdmin(userId))
+            var caller = GetCallerId();
+            if (caller != userId && (User.Identity?.IsAuthenticated != true || caller is null ||
+                !await _permissions.HasPermissionAsync(caller.Value, PlatformPermissionCodes.UsersView, HttpContext.RequestAborted)))
             {
                 _logger.LogWarning("GetProfile forbidden: caller {CallerId} requested userId {UserId}", GetCallerId(), userId);
                 return Forbid();
@@ -100,9 +104,5 @@ namespace Market.API.Controllers
             return Guid.TryParse(value, out var id) ? id : null;
         }
 
-        private bool IsOwnerOrAdmin(Guid userId) =>
-            GetCallerId() == userId ||
-            User.IsInRole(PlatformRoles.SuperAdmin) ||
-            User.IsInRole(PlatformRoles.PlatformAdmin);
     }
 }

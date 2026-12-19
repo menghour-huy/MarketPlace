@@ -10,6 +10,7 @@ namespace Market.Client.API.Handlers;
 
 public class AuthHeaderHandler : DelegatingHandler
 {
+    public static readonly HttpRequestOptionsKey<bool> DisableReplay = new("DisableAuthReplay");
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IHttpClientFactory _httpClientFactory;
 
@@ -32,7 +33,10 @@ public class AuthHeaderHandler : DelegatingHandler
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
 
-            retryRequest = await CloneRequestAsync(request, cancellationToken);
+            if (!request.Options.TryGetValue(DisableReplay, out var disableReplay) || !disableReplay)
+            {
+                retryRequest = await CloneRequestAsync(request, cancellationToken);
+            }
         }
 
         var response = await base.SendAsync(request, cancellationToken);
@@ -42,7 +46,16 @@ public class AuthHeaderHandler : DelegatingHandler
             return response;
         }
 
-        var refreshedToken = await RefreshAccessTokenAsync(request, cancellationToken);
+        string? refreshedToken;
+        try
+        {
+            refreshedToken = await RefreshAccessTokenAsync(request, cancellationToken);
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
         if (string.IsNullOrWhiteSpace(refreshedToken))
         {
             return response;
@@ -83,10 +96,12 @@ public class AuthHeaderHandler : DelegatingHandler
 
         using var refreshClient = _httpClientFactory.CreateClient("RefreshClient");
         refreshClient.BaseAddress = baseAddress;
-        var refreshResponse = await refreshClient.PostAsJsonAsync("api/auth/refresh", new RefreshTokenRequest(refreshToken), cancellationToken);
+        using var refreshResponse = await refreshClient.PostAsJsonAsync("api/auth/refresh", new RefreshTokenRequest(refreshToken), cancellationToken);
 
         if (!refreshResponse.IsSuccessStatusCode)
         {
+            if ((int)refreshResponse.StatusCode >= 500 || refreshResponse.StatusCode == HttpStatusCode.TooManyRequests)
+                throw new HttpRequestException("The token refresh service is unavailable.", null, refreshResponse.StatusCode);
             return null;
         }
 

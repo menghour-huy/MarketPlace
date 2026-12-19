@@ -55,6 +55,12 @@ public static class DependencyInjection
             .AddPolicyHandler(GetRetryPolicy())
             .AddPolicyHandler(GetCircuitBreakerPolicy());
 
+        services.AddHttpClient<Admin.IAdminApiClient, Admin.AdminApiClient>(c =>
+        {
+            c.BaseAddress = new Uri(baseUrl);
+            c.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+        }).AddHttpMessageHandler<AuthHeaderHandler>();
+
         return services;
     }
 
