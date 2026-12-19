@@ -14,6 +14,10 @@ namespace Market.API.Application.Common.Interfaces
 
         Task<(bool Succeeded, AuthResult? Result)> RefreshTokenAsync(string refreshToken);
 
+        Task LogoutAsync(string? accessToken, string? refreshToken);
+
+        Task<bool> IsTokenRevokedAsync(string jti);
+
         Task<(bool Succeeded, UserProfileResponse? Profile, string? Error)> GetUserProfileAsync(Guid userId);
 
         Task<(bool Succeeded, UserProfileResponse? Profile, string? Error)> UpdateUserProfileAsync(Guid userId, UpdateUserProfileRequest request);

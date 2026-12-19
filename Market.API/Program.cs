@@ -3,10 +3,13 @@ using Market.API.Filters;
 using Market.API.Logging;
 using Market.API.Middleware;
 using Market.API.Application.Common.Authorization;
+using Market.API.Application.Common.Interfaces;
 using Market.API.Persistence;
 using Market.API.Persistence.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -52,6 +55,19 @@ builder.Services
             ValidIssuer = jwtSettings["Issuer"],
             ValidAudience = jwtSettings["Audience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+                var identityService = context.HttpContext.RequestServices.GetRequiredService<IIdentityService>();
+                if (string.IsNullOrEmpty(jti) || await identityService.IsTokenRevokedAsync(jti))
+                {
+                    context.Fail("Token has been revoked.");
+                }
+            }
         };
     });
 

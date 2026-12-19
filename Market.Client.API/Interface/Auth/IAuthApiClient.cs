@@ -10,5 +10,6 @@ namespace Market.Client.API.Interface.Auth
         Task<(bool Succeeded, AuthResponse? Result, string? Error)> LoginAsync(LoginRequest request);
         Task<(bool Succeeded, AuthResponse? Result, string? Error)> RefreshTokenAsync(RefreshTokenRequest request);
         Task<(bool Succeeded, Guid? UserId, string? Error)> RegisterAsync(RegisterRequest request);
+        Task<bool> LogoutAsync(string? accessToken, string? refreshToken);
     }
 }

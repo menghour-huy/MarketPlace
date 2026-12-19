@@ -47,5 +47,17 @@ namespace Market.API.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] LogoutRequest? request)
+        {
+            var authorization = Request.Headers.Authorization.ToString();
+            var accessToken = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? authorization["Bearer ".Length..].Trim()
+                : null;
+
+            await _identityService.LogoutAsync(accessToken, request?.RefreshToken);
+            return NoContent();
+        }
     }
 }

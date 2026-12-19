@@ -157,6 +157,46 @@ public class AuthApiClient : IAuthApiClient
         }
     }
 
+    public async Task<bool> LogoutAsync(string? accessToken, string? refreshToken)
+    {
+        if (string.IsNullOrWhiteSpace(accessToken) && string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return true;
+        }
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/logout")
+            {
+                Content = JsonContent.Create(new LogoutRequest(refreshToken))
+            };
+
+            // AuthHeaderHandler skips /api/auth endpoints, so the bearer token is attached here.
+            if (!string.IsNullOrWhiteSpace(accessToken))
+            {
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+            }
+
+            var response = await _http.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Logout token revocation failed. Status: {StatusCode}", response.StatusCode);
+            }
+
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException ex)
+        {
+            _logger.LogError(ex, "Connection to Market.API failed during logout");
+            return false;
+        }
+        catch (TaskCanceledException ex)
+        {
+            _logger.LogError(ex, "Logout request to Market.API timed out");
+            return false;
+        }
+    }
+
     private AuthResponse? NormalizeImageUrl(AuthResponse? result)
     {
         if (result is null || string.IsNullOrWhiteSpace(result.ImageUrl))

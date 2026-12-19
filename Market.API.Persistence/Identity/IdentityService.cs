@@ -154,6 +154,12 @@ namespace Market.API.Persistence.Identity
                 return (false, null);
             }
 
+            var refreshJti = principal.FindFirstValue(JwtRegisteredClaimNames.Jti);
+            if (string.IsNullOrEmpty(refreshJti) || await IsTokenRevokedAsync(refreshJti))
+            {
+                return (false, null);
+            }
+
             var userId = principal.FindFirstValue(JwtRegisteredClaimNames.Sub)
                 ?? principal.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -174,6 +180,54 @@ namespace Market.API.Persistence.Identity
 
             return (true, BuildAuthResult(user, roles, newAccessToken, newRefreshToken));
         }
+
+        public async Task LogoutAsync(string? accessToken, string? refreshToken)
+        {
+            // Expired or invalid tokens are unusable already, so only live tokens need a revocation entry.
+            foreach (var token in new[] { accessToken, refreshToken })
+            {
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    continue;
+                }
+
+                var principal = ValidateToken(token);
+                var jti = principal?.FindFirstValue(JwtRegisteredClaimNames.Jti);
+                var subject = principal?.FindFirstValue(JwtRegisteredClaimNames.Sub)
+                    ?? principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var expiry = principal?.FindFirstValue(JwtRegisteredClaimNames.Exp);
+
+                if (string.IsNullOrEmpty(jti) ||
+                    !Guid.TryParse(subject, out var userId) ||
+                    !long.TryParse(expiry, out var expUnix))
+                {
+                    continue;
+                }
+
+                if (await _db.RevokedTokens.AnyAsync(t => t.Jti == jti))
+                {
+                    continue;
+                }
+
+                _db.RevokedTokens.Add(new RevokedToken
+                {
+                    Jti = jti,
+                    UserId = userId,
+                    ExpiresAt = DateTimeOffset.FromUnixTimeSeconds(expUnix).UtcDateTime,
+                    RevokedAt = DateTime.UtcNow
+                });
+            }
+
+            var expired = await _db.RevokedTokens
+                .Where(t => t.ExpiresAt < DateTime.UtcNow)
+                .ToListAsync();
+            _db.RevokedTokens.RemoveRange(expired);
+
+            await _db.SaveChangesAsync();
+        }
+
+        public Task<bool> IsTokenRevokedAsync(string jti) =>
+            _db.RevokedTokens.AsNoTracking().AnyAsync(t => t.Jti == jti);
 
         private async Task<ApplicationUser?> ResolveUserByEmailOrUsernameAsync(string emailOrUsername)
         {
@@ -455,6 +509,18 @@ namespace Market.API.Persistence.Identity
 
         private ClaimsPrincipal? ValidateRefreshToken(string refreshToken)
         {
+            var principal = ValidateToken(refreshToken);
+            if (principal is null)
+            {
+                return null;
+            }
+
+            var tokenType = principal.FindFirstValue("token_type");
+            return string.Equals(tokenType, "refresh", StringComparison.Ordinal) ? principal : null;
+        }
+
+        private ClaimsPrincipal? ValidateToken(string token)
+        {
             var jwtSettings = _config.GetSection("Jwt");
             var validationParameters = new TokenValidationParameters
             {
@@ -471,15 +537,14 @@ namespace Market.API.Persistence.Identity
             var tokenHandler = new JwtSecurityTokenHandler();
             try
             {
-                var principal = tokenHandler.ValidateToken(refreshToken, validationParameters, out var validatedToken);
+                var principal = tokenHandler.ValidateToken(token, validationParameters, out var validatedToken);
                 if (validatedToken is not JwtSecurityToken jwtToken ||
                     !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.OrdinalIgnoreCase))
                 {
                     return null;
                 }
 
-                var tokenType = principal.FindFirstValue("token_type");
-                return string.Equals(tokenType, "refresh", StringComparison.Ordinal) ? principal : null;
+                return principal;
             }
             catch
             {

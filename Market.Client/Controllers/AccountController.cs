@@ -95,6 +95,13 @@ namespace Market.Client.Controllers
 
         public async Task<IActionResult> Logout()
         {
+            var accessToken = HttpContext.Session.GetString("AccessToken")
+                ?? HttpContext.Session.GetString("JwtToken")
+                ?? User.FindFirst("access_token")?.Value;
+            var refreshToken = HttpContext.Session.GetString("RefreshToken");
+
+            await _authApiClient.LogoutAsync(accessToken, refreshToken);
+
             HttpContext.Session.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Login");

@@ -8,6 +8,8 @@ namespace Market.API.Persistence
     public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+        public DbSet<RevokedToken> RevokedTokens => Set<RevokedToken>();
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);   // important: sets up Identity tables first
@@ -66,6 +68,14 @@ namespace Market.API.Persistence
             builder.Entity<IdentityUserToken<Guid>>(b =>
             {
                 b.ToTable("tbl_UserTokens", schema: "core");
+            });
+
+            builder.Entity<RevokedToken>(b =>
+            {
+                b.ToTable("tbl_RevokedTokens", schema: "core");
+                b.HasKey(t => t.Jti);
+                b.Property(t => t.Jti).HasMaxLength(64);
+                b.HasIndex(t => t.ExpiresAt);
             });
             builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }

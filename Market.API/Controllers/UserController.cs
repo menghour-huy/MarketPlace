@@ -1,8 +1,11 @@
+using Market.API.Application.Common.Authorization;
 using Market.API.Application.Common.Interfaces;
 using Market.Shared.Contracts.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 using System.Diagnostics;
+using System.Security.Claims;
 
 namespace Market.API.Controllers
 {
@@ -23,6 +26,12 @@ namespace Market.API.Controllers
         [HttpGet("{userId:guid}")]
         public async Task<IActionResult> GetProfile(Guid userId)
         {
+            if (!IsOwnerOrAdmin(userId))
+            {
+                _logger.LogWarning("GetProfile forbidden: caller {CallerId} requested userId {UserId}", GetCallerId(), userId);
+                return Forbid();
+            }
+
             var stopwatch = Stopwatch.StartNew();
 
             _logger.LogInformation("GetProfile request received for userId: {UserId}", userId);
@@ -52,6 +61,12 @@ namespace Market.API.Controllers
         [HttpPut("{userId:guid}")]
         public async Task<IActionResult> UpdateProfile(Guid userId, [FromBody] UpdateUserProfileRequest request)
         {
+            if (GetCallerId() != userId)
+            {
+                _logger.LogWarning("UpdateProfile forbidden: caller {CallerId} targeted userId {UserId}", GetCallerId(), userId);
+                return Forbid();
+            }
+
             var stopwatch = Stopwatch.StartNew();
 
             _logger.LogInformation("UpdateProfile request received for userId: {UserId}", userId);
@@ -77,5 +92,17 @@ namespace Market.API.Controllers
             _logger.LogInformation("UpdateProfile succeeded for userId {UserId} in {ElapsedMs}ms", userId, stopwatch.ElapsedMilliseconds);
             return Ok(profile);
         }
+
+        private Guid? GetCallerId()
+        {
+            var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            return Guid.TryParse(value, out var id) ? id : null;
+        }
+
+        private bool IsOwnerOrAdmin(Guid userId) =>
+            GetCallerId() == userId ||
+            User.IsInRole(PlatformRoles.SuperAdmin) ||
+            User.IsInRole(PlatformRoles.PlatformAdmin);
     }
 }
